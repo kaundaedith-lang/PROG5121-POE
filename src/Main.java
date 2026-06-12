@@ -1,109 +1,94 @@
-import java.util.Scanner;
+import java.util.UUID;
 
-class MainApp {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+class message {
+    private String recipient;
+    private String body;
+    private String sender; // optional, can be set to current user
+    private String messageID;
+    private String messageHash;
+    private int messageNumber;
+    private static int totalMessages = 0;
 
-        // Registration
-        System.out.print("Enter username: ");
-        String username = sc.nextLine();
+    // Constructor
+    public message(String recipient, String body, int messageNumber) {
+        this.recipient = recipient;
+        this.body = body;
+        this.messageNumber = messageNumber;
+        this.messageID = generateMessageID();
+        this.messageHash = generateMessageHash();
+    }
 
-        System.out.print("Enter password: ");
-        String password = sc.nextLine();
+    //  Getters for Part 3
+    public String getRecipient() { return recipient; }
+    public String getBody() { return body; }
+    public String getSender() { return sender; } // optional, set when needed
+    public String getMessageID() { return messageID; }
+    public String getMessageHash() { return messageHash; }
 
-        System.out.print("Enter cell phone number (+27...): ");
-        String cellPhone = sc.nextLine();
-
-        Login login = new Login(username, password, cellPhone);
-        System.out.println(login.registerUser());
-
-        // Login attempt
-        System.out.print("\nLogin - Enter username: ");
-        String enteredUsername = sc.nextLine();
-
-        System.out.print("Login - Enter password: ");
-        String enteredPassword = sc.nextLine();
-
-        System.out.print("Enter first name: ");
-        String firstName = sc.nextLine();
-
-        System.out.print("Enter last name: ");
-        String lastName = sc.nextLine();
-
-        String loginStatus = login.returnLoginStatus(enteredUsername, enteredPassword, firstName, lastName);
-        System.out.println(loginStatus);
-
-        // ✅ Only show QuickChat menu if login succeeds
-        if (loginStatus.contains("successfully")) {
-            System.out.println("\nWelcome to QuickChat.");
-
-            // Ask how many messages user wants to enter
-            System.out.print("How many messages would you like to enter? ");
-            int numMessages = sc.nextInt();
-            sc.nextLine(); // consume newline
-
-            int messageCounter = 0;
-            boolean running = true;
-
-            while (running) {
-                System.out.println("\nMenu:");
-                System.out.println("1) Send Messages");
-                System.out.println("2) Show recently sent messages");
-                System.out.println("3) Quit");
-                System.out.print("Choose an option: ");
-                int choice = sc.nextInt();
-                sc.nextLine(); // consume newline
-
-                switch (choice) {
-                    case 1:
-                        if (messageCounter < numMessages) {
-                            System.out.print("Enter recipient cell number: ");
-                            String recipient = sc.nextLine();
-
-                            System.out.print("Enter your message: ");
-                            String body = sc.nextLine();
-
-                            // Create Message object
-                            Message msg = new Message(recipient, body, messageCounter + 1);
-
-                            // Validate recipient and message length
-                            System.out.println(msg.checkRecipientCell());
-                            System.out.println(msg.checkMessageLength());
-
-                            // Ask lifecycle option
-                            System.out.print("Choose action (send / discard / store): ");
-                            String action = sc.nextLine().toLowerCase();
-                            System.out.println(msg.sendMessage(action));
-
-                            // Print message details if sent
-                            if (action.equals("send")) {
-                                System.out.println(msg.printMessage());
-                            }
-
-                            messageCounter++;
-                        } else {
-                            System.out.println("You have reached your message limit.");
-                        }
-                        break;
-
-                    case 2:
-                        System.out.println("Coming Soon.");
-                        break;
-
-                    case 3:
-                        running = false;
-                        System.out.println("Exiting QuickChat...");
-                        break;
-
-                    default:
-                        System.out.println("Invalid option. Try again.");
-                }
-            }
-
-            // Show total messages sent
-            System.out.println("Total messages sent: " + Message.returnTotalMessages());
+    // Validation methods
+    public String checkRecipientCell() {
+        if (recipient.startsWith("+27") && recipient.length() >= 11) {
+            return "Recipient number is valid.";
+        } else {
+            return "Recipient number is invalid.";
         }
+    }
 
-        sc.close();
+    public String checkMessageLength() {
+        if (body.length() <= 250) {
+            return "Message length is valid.";
+        } else {
+            return "Message length exceeds 250 characters.";
+        }
+    }
+
+    // Lifecycle
+    public String sendMessage(String action) {
+        switch (action) {
+            case "send":
+                totalMessages++;
+                return "Message sent successfully.";
+            case "discard":
+                return "Message discarded.";
+            case "store":
+                return "Message stored.";
+            default:
+                return "Invalid action.";
+        }
+    }
+
+    // Print details
+    public String printMessage() {
+        return "Message ID: " + messageID +
+                "\nMessage Hash: " + messageHash +
+                "\nRecipient: " + recipient +
+                "\nMessage: " + body;
+    }
+
+    // Generate ID
+    private String generateMessageID() {
+        return UUID.randomUUID().toString().substring(0, 10); // 10-digit ID
+    }
+
+    // Generate Hash
+    protected String generateMessageHash() {
+        String[] words = body.split(" ");
+        String firstWord = words.length > 0 ? words[0] : "";
+        String lastWord = words.length > 1 ? words[words.length - 1] : "";
+        return messageID + "-" + messageNumber + "-" + firstWord + "-" + lastWord;
+    }
+
+    // Total messages
+    public static int returnTotalMessages() {
+        return totalMessages;
+    }
+
+    //  Placeholder for JSON storage
+    // Later you’ll use Gson or Jackson here
+    public String toJson() {
+        return "{ \"id\":\"" + messageID + "\", " +
+                "\"hash\":\"" + messageHash + "\", " +
+                "\"recipient\":\"" + recipient + "\", " +
+                "\"message\":\"" + body + "\" }";
     }
 }
