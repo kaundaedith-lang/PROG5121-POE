@@ -8,6 +8,7 @@ class LoginTest {
         assertTrue(login.checkUserName());
 
     }
+
     @Test
     public void testCheckPasswordComplexityFail() {
         Login login = new Login("Edy_1", "password", "+27838968976");

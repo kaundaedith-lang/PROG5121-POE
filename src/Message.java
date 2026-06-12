@@ -14,15 +14,29 @@ public class Message {
     }
 
     // ✅ Getters for Part 3
-    public String getMessageID() { return messageID; }
-    public String getRecipient() { return recipient; }
-    public String getMessageBody() { return messageBody; }
-    public int getMessageNumber() { return messageNumber; }
-    public String getMessageHash() { return createMessageHash(); }
+    public String getMessageID() {
+        return messageID;
+    }
+
+    public String getRecipient() {
+        return recipient;
+    }
+
+    public String getMessageBody() {
+        return messageBody;
+    }
+
+    public int getMessageNumber() {
+        return messageNumber;
+    }
+
+    public String getMessageHash() {
+        return createMessageHash();
+    }
 
     // Generate random 10-digit ID
     private String generateMessageID() {
-        long id = (long)(Math.random() * 1_000_000_0000L);
+        long id = (long) (Math.random() * 1_000_000_0000L);
         return String.format("%010d", id);
     }
 

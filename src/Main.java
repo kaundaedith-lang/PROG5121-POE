@@ -19,11 +19,25 @@ class message {
     }
 
     //  Getters for Part 3
-    public String getRecipient() { return recipient; }
-    public String getBody() { return body; }
-    public String getSender() { return sender; } // optional, set when needed
-    public String getMessageID() { return messageID; }
-    public String getMessageHash() { return messageHash; }
+    public String getRecipient() {
+        return recipient;
+    }
+
+    public String getBody() {
+        return body;
+    }
+
+    public String getSender() {
+        return sender;
+    } // optional, set when needed
+
+    public String getMessageID() {
+        return messageID;
+    }
+
+    public String getMessageHash() {
+        return messageHash;
+    }
 
     // Validation methods
     public String checkRecipientCell() {
