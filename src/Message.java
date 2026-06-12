@@ -55,4 +55,8 @@ public class Message {
         String last;
         return firstWord;
     }
+
+    public String checkMessageID(String send) {
+        return null;
+    }
 }
